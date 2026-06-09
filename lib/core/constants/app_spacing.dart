@@ -12,12 +12,8 @@ abstract final class AppSpacing {
   static const double xl = 20;
   static const double xxl = 28;
 
-  // Corner radii
-  static const double radiusSm = 10;
-  static const double radiusMd = 14;
-  static const double radiusLg = 18;
-  static const double radiusPill = 999;
-
+  /// Corner radii live in `AppRadius`.
+  ///
   /// The reference design is a 390px-wide phone frame. Used to cap content
   /// width when the app runs on wide targets (web / desktop).
   static const double maxContentWidth = 440;

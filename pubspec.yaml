@@ -46,6 +46,9 @@ dependencies:
   intl: ^0.20.2
   signature: ^5.5.0
 
+  # Lao-capable typography (Noto Sans Lao)
+  google_fonts: ^6.2.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

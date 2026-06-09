@@ -3,43 +3,37 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/app_text_styles.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/app_scaffold.dart';
 import '../../data/mock/mock_assets.dart';
 import '../../data/mock/mock_movements.dart';
-import '../../data/models/asset_status.dart';
+import '../../data/models/approval_status.dart';
+import '../../data/mock/mock_transactions.dart';
 
-/// Home dashboard. Phase 1 shows a lightweight summary built from mock data to
-/// validate theming and the data layer; full widgets land in a later phase.
+/// Home dashboard. Shows a lightweight summary built from mock data to validate
+/// theming and the data layer; full widgets land in a later phase.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final assetCount = kMockAssets.length;
-    final pendingCount = kMockMovements
-        .where((m) => m.status == AssetStatus.pending || m.status == AssetStatus.requested)
+    final pendingTx = kMockTransactions
+        .where((t) => t.status == ApprovalStatus.pending)
         .length;
-    final totalValue =
-        kMockAssets.fold<int>(0, (sum, a) => sum + a.price);
+    final pendingMoves = kMockMovements.length;
+    final totalValue = kMockAssets.fold<int>(0, (sum, a) => sum + a.price);
 
-    return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.appName)),
+    return AppScaffold(
+      title: AppStrings.appName,
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          const Text(
-            'ສະບາຍດີ 👋',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'ພາບລວມຊັບສິນ',
-            style: TextStyle(fontSize: 14, color: AppColors.textTertiary),
-          ),
+          Text('ສະບາຍດີ 👋', style: AppTextStyles.h1),
+          const SizedBox(height: 2),
+          Text('ພາບລວມຊັບສິນ', style: AppTextStyles.bodySmall),
           const SizedBox(height: AppSpacing.lg),
           Row(
             children: [
@@ -55,7 +49,7 @@ class HomeScreen extends StatelessWidget {
                 child: _StatCard(
                   icon: Icons.schedule,
                   label: 'ລໍຖ້າອະນຸມັດ',
-                  value: '$pendingCount',
+                  value: '${pendingTx + pendingMoves}',
                 ),
               ),
             ],
@@ -85,29 +79,16 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: AppColors.primary, size: 22),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: const TextStyle(fontSize: 12, color: AppColors.textTertiary),
-            ),
-          ],
-        ),
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: AppColors.primary, size: 22),
+          const SizedBox(height: AppSpacing.md),
+          Text(value, style: AppTextStyles.h2),
+          const SizedBox(height: 2),
+          Text(label, style: AppTextStyles.caption),
+        ],
       ),
     );
   }

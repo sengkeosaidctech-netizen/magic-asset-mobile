@@ -1,41 +1,17 @@
 import 'package:equatable/equatable.dart';
 
 import 'asset_status.dart';
+import 'movement_type.dart';
 
-/// High-level category of a movement / operation.
-enum MovementGroup {
-  transfer('transfer'),
-  holder('holder'),
-  transaction('transaction');
-
-  const MovementGroup(this.key);
-  final String key;
-}
-
-/// Specific operation type within a [MovementGroup].
-enum MovementType {
-  internalTransfer('internal', 'ໂອນຍ້າຍພາຍໃນ'),
-  companyTransfer('company', 'ໂອນຍ້າຍລະຫວ່າງບໍລິສັດ'),
-  assign('assign', 'ມອບໝາຍ'),
-  returned('return', 'ສົ່ງຄືນ'),
-  forward('forward', 'ສົ່ງຕໍ່'),
-  lease('lease', 'ໃຫ້ເຊົ່າ'),
-  sale('sale', 'ຂາຍ');
-
-  const MovementType(this.key, this.label);
-  final String key;
-  final String label;
-}
+export 'movement_type.dart';
 
 /// An asset movement / approval request (a row in the "ເຄື່ອນໄຫວ" tab).
 ///
-/// In the reference these are "operations" spanning transfers, holder changes
-/// and transactions. Phase 1 captures the common header fields; per-asset
-/// snapshots are summarized by [assetSummary] / [assetCount].
+/// Captures the common header fields; per-asset detail is summarized by
+/// [assetSummary] / [assetCount].
 class Movement extends Equatable {
   const Movement({
     required this.id,
-    required this.group,
     required this.type,
     required this.status,
     required this.assetSummary,
@@ -48,7 +24,6 @@ class Movement extends Equatable {
   });
 
   final String id;
-  final MovementGroup group;
   final MovementType type;
   final AssetStatus status;
 
@@ -63,6 +38,8 @@ class Movement extends Equatable {
   final String date;
   final String? fromParty;
   final String? toParty;
+
+  MovementGroup get group => type.group;
 
   @override
   List<Object?> get props => [id];

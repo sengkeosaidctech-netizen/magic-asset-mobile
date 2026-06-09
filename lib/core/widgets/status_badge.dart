@@ -1,86 +1,131 @@
 import 'package:flutter/material.dart';
 
+import '../../data/models/approval_status.dart';
 import '../../data/models/asset_status.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_spacing.dart';
+import '../constants/app_radius.dart';
 
-/// A small pill that renders an [AssetStatus] with its semantic colors and
-/// Lao label. Mirrors the `bdg()` helper in the design reference.
+/// A small colored pill conveying state. Construct it from an [AssetStatus]
+/// ([StatusBadge.asset]) or an [ApprovalStatus] ([StatusBadge.approval]); both
+/// resolve to a semantic color + icon + Lao label.
+///
+/// Mirrors the `bdg()` / approval `statusCfg` helpers in the design reference.
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.status, {super.key});
+  const StatusBadge._({
+    required this.label,
+    required this.fg,
+    required this.bg,
+    required this.icon,
+  });
 
-  final AssetStatus status;
+  final String label;
+  final Color fg;
+  final Color bg;
+  final IconData icon;
 
-  ({Color fg, Color bg, IconData icon}) get _style {
-    return switch (status) {
+  factory StatusBadge.asset(AssetStatus status) {
+    final (fg, bg, icon) = switch (status) {
       AssetStatus.active => (
-          fg: AppColors.statusActive,
-          bg: AppColors.statusActiveBg,
-          icon: Icons.check_circle_outline,
+          AppColors.statusActive,
+          AppColors.statusActiveBg,
+          Icons.check_circle_outline,
         ),
       AssetStatus.completed => (
-          fg: AppColors.statusActive,
-          bg: AppColors.statusActiveBg,
-          icon: Icons.done_all,
+          AppColors.statusActive,
+          AppColors.statusActiveBg,
+          Icons.done_all,
         ),
       AssetStatus.inUse => (
-          fg: AppColors.statusInUse,
-          bg: AppColors.statusInUseBg,
-          icon: Icons.person_outline,
+          AppColors.statusInUse,
+          AppColors.statusInUseBg,
+          Icons.person_outline,
         ),
       AssetStatus.requested => (
-          fg: AppColors.statusInUse,
-          bg: AppColors.statusInUseBg,
-          icon: Icons.schedule,
+          AppColors.statusInUse,
+          AppColors.statusInUseBg,
+          Icons.schedule,
         ),
-      AssetStatus.repair => (
-          fg: AppColors.statusRepair,
-          bg: AppColors.statusRepairBg,
-          icon: Icons.build_outlined,
-        ),
-      AssetStatus.inRepair => (
-          fg: AppColors.statusRepair,
-          bg: AppColors.statusRepairBg,
-          icon: Icons.build_outlined,
+      AssetStatus.repair || AssetStatus.inRepair => (
+          AppColors.statusRepair,
+          AppColors.statusRepairBg,
+          Icons.build_outlined,
         ),
       AssetStatus.disposed => (
-          fg: AppColors.statusDisposed,
-          bg: AppColors.statusDisposedBg,
-          icon: Icons.delete_outline,
+          AppColors.statusDisposed,
+          AppColors.statusDisposedBg,
+          Icons.delete_outline,
         ),
       AssetStatus.cancelled => (
-          fg: AppColors.statusDisposed,
-          bg: AppColors.statusDisposedBg,
-          icon: Icons.cancel_outlined,
+          AppColors.statusDisposed,
+          AppColors.statusDisposedBg,
+          Icons.cancel_outlined,
         ),
       AssetStatus.pending => (
-          fg: AppColors.statusPending,
-          bg: AppColors.statusPendingBg,
-          icon: Icons.schedule,
+          AppColors.statusPending,
+          AppColors.statusPendingBg,
+          Icons.schedule,
         ),
     };
+    return StatusBadge._(label: status.label, fg: fg, bg: bg, icon: icon);
+  }
+
+  factory StatusBadge.approval(ApprovalStatus status) {
+    final (fg, bg, icon) = switch (status) {
+      ApprovalStatus.approved => (
+          AppColors.statusActive,
+          AppColors.statusActiveBg,
+          Icons.check_circle_outline,
+        ),
+      ApprovalStatus.rejected => (
+          AppColors.danger,
+          AppColors.dangerBg,
+          Icons.cancel_outlined,
+        ),
+      ApprovalStatus.pending => (
+          AppColors.statusRepair,
+          AppColors.statusRepairBg,
+          Icons.schedule,
+        ),
+      ApprovalStatus.created => (
+          AppColors.primary,
+          AppColors.primaryXLight,
+          Icons.note_add_outlined,
+        ),
+      ApprovalStatus.acknowledged => (
+          AppColors.statusInUse,
+          AppColors.statusInUseBg,
+          Icons.visibility_outlined,
+        ),
+      ApprovalStatus.cancelled => (
+          AppColors.statusDisposed,
+          AppColors.statusDisposedBg,
+          Icons.cancel_outlined,
+        ),
+      ApprovalStatus.waiting || ApprovalStatus.notRequired => (
+          AppColors.textTertiary,
+          AppColors.surfaceAlt,
+          Icons.remove,
+        ),
+    };
+    return StatusBadge._(label: status.label, fg: fg, bg: bg, icon: icon);
   }
 
   @override
   Widget build(BuildContext context) {
-    final s = _style;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(
-        color: s.bg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-      ),
+      decoration: BoxDecoration(color: bg, borderRadius: AppRadius.brPill),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(s.icon, size: 12, color: s.fg),
+          Icon(icon, size: 12, color: fg),
           const SizedBox(width: 4),
           Text(
-            status.label,
+            label,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: s.fg,
+              color: fg,
             ),
           ),
         ],

@@ -3,11 +3,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_radius.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/constants/app_strings.dart';
-import '../../core/widgets/primary_button.dart';
+import '../../core/widgets/app_button.dart';
 
-/// Login screen. Phase 1 is a non-functional shell: the action simply enters
+/// Login screen. Phase 1/2 is a non-functional shell: the action simply enters
 /// the app. Real authentication (employee code + role) is a later phase.
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -32,7 +33,7 @@ class LoginScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      borderRadius: AppRadius.brLg,
                     ),
                     child: const Icon(Icons.inventory_2_outlined,
                         size: 40, color: Colors.white),
@@ -58,10 +59,11 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 48),
-                  PrimaryButton(
+                  AppButton(
                     label: AppStrings.login,
                     icon: Icons.login,
-                    // Phase 1: bypass real auth and go straight to Home.
+                    variant: AppButtonVariant.secondary,
+                    // Phase 1/2: bypass real auth and go straight to Home.
                     onPressed: () => context.go(AppRoute.home.path),
                   ),
                 ],

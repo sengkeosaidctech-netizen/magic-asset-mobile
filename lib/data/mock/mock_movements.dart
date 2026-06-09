@@ -5,7 +5,6 @@ import '../models/movement.dart';
 const List<Movement> kMockMovements = [
   Movement(
     id: 'OP-1001',
-    group: MovementGroup.transfer,
     type: MovementType.internalTransfer,
     status: AssetStatus.pending,
     assetSummary: 'Dell XPS 15',
@@ -18,7 +17,6 @@ const List<Movement> kMockMovements = [
   ),
   Movement(
     id: 'OP-1002',
-    group: MovementGroup.transfer,
     type: MovementType.companyTransfer,
     status: AssetStatus.requested,
     assetSummary: '3 ຊັບສິນ',
@@ -31,7 +29,6 @@ const List<Movement> kMockMovements = [
   ),
   Movement(
     id: 'OP-2001',
-    group: MovementGroup.holder,
     type: MovementType.assign,
     status: AssetStatus.completed,
     assetSummary: 'iPhone 14 Pro',

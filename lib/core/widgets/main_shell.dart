@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
 import '../constants/app_colors.dart';
+import '../constants/app_shadows.dart';
 import '../constants/app_strings.dart';
 
 /// App shell hosting the four primary tabs plus the center "scan" action.
@@ -66,6 +67,7 @@ class _BottomNav extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: AppShadows.nav,
       ),
       child: SafeArea(
         top: false,
@@ -119,16 +121,10 @@ class _BottomNav extends StatelessWidget {
           child: Container(
             width: 50,
             height: 50,
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.primary,
               shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.3),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+              boxShadow: AppShadows.fab,
             ),
             child: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 24),
           ),
