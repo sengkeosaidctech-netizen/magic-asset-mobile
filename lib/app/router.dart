@@ -3,6 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../core/session/app_session.dart';
 import '../core/widgets/main_shell.dart';
+import '../data/mock/mock_assets.dart';
+import '../data/models/asset.dart';
+import '../features/assets/asset_detail_screen.dart';
 import '../features/assets/assets_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/home/home_screen.dart';
@@ -22,6 +25,11 @@ enum AppRoute {
   const AppRoute(this.path);
   final String path;
 }
+
+/// Location of the asset detail screen for [assetCode], pushed within the
+/// assets tab so the bottom navigation stays visible.
+String assetDetailLocation(String assetCode) =>
+    '${AppRoute.assets.path}/detail/$assetCode';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -70,6 +78,22 @@ final GoRouter appRouter = GoRouter(
             GoRoute(
               path: AppRoute.assets.path,
               builder: (context, state) => const AssetsScreen(),
+              routes: [
+                GoRoute(
+                  path: 'detail/:code',
+                  builder: (context, state) {
+                    // Prefer the asset passed via `extra`; fall back to a
+                    // lookup by code so the route also works on deep links.
+                    final code = state.pathParameters['code'];
+                    final asset = state.extra as Asset? ??
+                        kMockAssets.firstWhere(
+                          (a) => a.assetCode == code,
+                          orElse: () => kMockAssets.first,
+                        );
+                    return AssetDetailScreen(asset: asset);
+                  },
+                ),
+              ],
             ),
           ],
         ),
