@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/session/app_session.dart';
 import '../core/widgets/main_shell.dart';
 import '../features/assets/assets_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -28,11 +29,20 @@ final _rootNavigatorKey = GlobalKey<NavigatorState>();
 ///
 /// `/login` is a standalone route. The four primary tabs live under a
 /// [StatefulShellRoute] so each keeps independent navigation state, and `/scan`
-/// is pushed above the shell. Auth guarding is intentionally deferred to a
-/// later phase.
+/// is pushed above the shell. A [redirect] guards every screen behind the
+/// in-memory [appSession]: signed-out users are bounced to `/login`, and a
+/// signed-in user landing on `/login` is forwarded to `/home`.
 final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: AppRoute.login.path,
+  refreshListenable: appSession,
+  redirect: (context, state) {
+    final loggedIn = appSession.isLoggedIn;
+    final atLogin = state.matchedLocation == AppRoute.login.path;
+    if (!loggedIn) return atLogin ? null : AppRoute.login.path;
+    if (atLogin) return AppRoute.home.path;
+    return null;
+  },
   routes: [
     GoRoute(
       path: AppRoute.login.path,

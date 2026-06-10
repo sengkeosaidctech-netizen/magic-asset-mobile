@@ -5,12 +5,15 @@ import '../../app/router.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_shadows.dart';
 import '../constants/app_strings.dart';
+import '../session/session_scope.dart';
 
 /// App shell hosting the four primary tabs plus the center "scan" action.
 ///
 /// Wraps a [StatefulNavigationShell] (from GoRouter's `StatefulShellRoute`) so
 /// each tab keeps its own navigation state. The center scan button is not a
-/// branch — it pushes the scan screen on top of the current tab.
+/// branch — it pushes the scan screen on top of the current tab. Scanning is an
+/// operational action, so the button only appears for roles that operate assets
+/// (admins and accounting); approval-only roles (Head of BU, CEO) don't see it.
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.navigationShell});
 
@@ -26,11 +29,15 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final role = SessionScope.of(context).currentUser?.role;
+    final showScan = role?.canOperate ?? false;
+
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: _BottomNav(
         currentIndex: navigationShell.currentIndex,
         onTap: _goBranch,
+        showScan: showScan,
         onScan: () => context.push(AppRoute.scan.path),
       ),
     );
@@ -55,11 +62,15 @@ class _BottomNav extends StatelessWidget {
     required this.currentIndex,
     required this.onTap,
     required this.onScan,
+    required this.showScan,
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
   final VoidCallback onScan;
+
+  /// Whether to show the center scan action (operational roles only).
+  final bool showScan;
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +88,7 @@ class _BottomNav extends StatelessWidget {
             children: [
               _tab(0),
               _tab(1),
-              _scanButton(),
+              if (showScan) _scanButton(),
               _tab(2),
               _tab(3),
             ],
